@@ -1,0 +1,2 @@
+# No pip dependencies are required.
+# The GUI uses Tkinter from your Python installation. See README.md for setup.

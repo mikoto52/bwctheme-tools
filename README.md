@@ -1,15 +1,27 @@
 # ktheme2bwctheme
 
-iOS 카카오톡 테마(`.ktheme`)를 BeWITH Chat 테마(`.bwctheme`)로 변환하는 Python CLI입니다. 입력 파일을 읽어 변환 결과를 로컬에 저장합니다.
+iOS 카카오톡 테마(`.ktheme`)를 BeWITH Chat 테마(`.bwctheme`)로 변환하는 macOS·Windows용 Python 도구입니다. 변환 결과는 로컬에 저장됩니다.
 
 ## 실행 환경
 
-Python 3.6 이상이 필요합니다. Python 표준 라이브러리만 사용하므로 별도로 설치할 패키지는 없습니다.
+Python 3.6 이상이 필요합니다. `requirements.txt`에는 `pip`로 설치할 패키지가 없습니다. GUI를 사용하려면 Python에 Tkinter가 포함되어 있어야 합니다.
 
-## 사용법
+- **macOS Homebrew**에서 `_tkinter`를 찾을 수 없다면 Python 버전에 맞는 `python-tk`를 설치하세요. Python 3.15는 `brew install python-tk@3.15`로 설치하고 `python3.15 -m tkinter`로 확인할 수 있습니다.
+- **Windows**에서 Tkinter가 빠져 있다면 Python 설치 관리자의 **tcl/tk and IDLE** 구성 요소를 설치하고 `py -3 -m tkinter`로 확인하세요.
+
+## GUI로 변환
+
+| 운영체제 | 실행 명령 |
+| --- | --- |
+| macOS | `python3 ktheme2bwctheme.py` |
+| Windows | `py -3 ktheme2bwctheme.py` |
+
+**파일 선택**으로 `.ktheme`을 고른 뒤 **변환 및 저장**을 누르고 새 파일명을 지정하세요. 저장된 `.bwctheme` 파일을 BeWITH Chat에서 가져올 수 있습니다.
+
+## 명령줄에서 변환
 
 ```sh
-python3 ktheme_to_bwctheme.py input.ktheme output.bwctheme
+python3 ktheme2bwctheme.py input.ktheme output.bwctheme
 ```
 
 Windows에서 Python Launcher를 사용한다면 `python3` 대신 `py -3`을 사용하세요. 출력에는 새 파일명을 지정하세요. 변환한 `.bwctheme` 파일을 BeWITH Chat에서 가져올 수 있습니다.
@@ -17,7 +29,7 @@ Windows에서 Python Launcher를 사용한다면 `python3` 대신 `py -3`을 사
 변환 보고서에는 복사한 이미지, 매핑하지 않은 파일과 CSS 속성, 경고가 JSON으로 표시됩니다. 파일로 저장하려면 다음과 같이 실행하세요.
 
 ```sh
-python3 ktheme_to_bwctheme.py input.ktheme output.bwctheme > mapping-report.json
+python3 ktheme2bwctheme.py input.ktheme output.bwctheme > mapping-report.json
 ```
 
 ## 변환 범위

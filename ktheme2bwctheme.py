@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert an iOS KakaoTalk ZIP theme to the BeWITH Chat v1 sample format."""
+"""Convert an iOS KakaoTalk theme to BeWITH Chat format."""
 
 import argparse
 import hashlib
@@ -457,7 +457,109 @@ def convert(input_path):
     return package.getbuffer(), report
 
 
+CONVERSION_ERRORS = (OSError, ValueError, zipfile.BadZipFile, NotImplementedError, RuntimeError)
+
+
+def save_conversion(source, destination):
+    if destination.suffix.lower() != ".bwctheme":
+        raise ValueError("output filename must end in .bwctheme")
+    package, report = convert(source)
+    with destination.open("xb") as output:
+        output.write(package)
+    return report
+
+
+def launch_gui():
+    try:
+        import tkinter as tk
+        from tkinter import filedialog, messagebox, ttk
+    except ImportError as error:
+        print(f"GUI를 열려면 Tkinter를 지원하는 Python이 필요합니다. ({error})", file=sys.stderr)
+        if sys.platform == "darwin" and "Cellar" in Path(sys.base_prefix).resolve().parts:
+            version = f"{sys.version_info.major}.{sys.version_info.minor}"
+            print(f"Homebrew 설치 명령  brew install python-tk@{version}", file=sys.stderr)
+        elif sys.platform == "win32":
+            print("Python 설치 관리자에서 tcl/tk and IDLE을 설치하세요.", file=sys.stderr)
+        return 1
+
+    try:
+        window = tk.Tk()
+    except tk.TclError as error:
+        print(f"GUI를 열 수 없습니다. ({error})", file=sys.stderr)
+        return 1
+
+    window.title("ktheme2bwctheme")
+    window.minsize(500, 185)
+    panel = ttk.Frame(window, padding=18)
+    panel.pack(fill="both", expand=True)
+    panel.columnconfigure(0, weight=1)
+
+    source_name = tk.StringVar()
+    status = tk.StringVar(value=".ktheme 파일을 선택하세요.")
+
+    def choose_source():
+        path = filedialog.askopenfilename(
+            parent=window,
+            title="카카오톡 테마 선택",
+            filetypes=(("카카오톡 테마", "*.ktheme"),),
+        )
+        if path:
+            source_name.set(path)
+            status.set("변환 및 저장을 눌러 저장할 위치를 선택하세요.")
+            convert_button.state(["!disabled"])
+
+    def convert_selected():
+        source = Path(source_name.get())
+        path = filedialog.asksaveasfilename(
+            parent=window,
+            title="BeWITH Chat 테마 저장",
+            initialdir=str(source.parent),
+            initialfile=source.with_suffix(".bwctheme").name,
+            defaultextension=".bwctheme",
+            filetypes=(("BeWITH Chat 테마", "*.bwctheme"),),
+            confirmoverwrite=False,
+        )
+        if not path:
+            return
+        destination = Path(path)
+        try:
+            report = save_conversion(source, destination)
+        except FileExistsError:
+            messagebox.showerror("파일 이름이 이미 사용 중입니다", "새 파일 이름을 선택하세요.", parent=window)
+            return
+        except CONVERSION_ERRORS as error:
+            status.set("변환에 실패했습니다.")
+            messagebox.showerror("변환 실패", str(error), parent=window)
+            return
+        status.set(f"저장 완료 · {destination.name}")
+        if report["warnings"]:
+            messagebox.showwarning("변환 경고", "\n".join(report["warnings"]), parent=window)
+
+    ttk.Label(panel, text="카카오톡 테마 (.ktheme)").grid(row=0, column=0, sticky="w")
+    ttk.Entry(panel, textvariable=source_name, state="readonly").grid(
+        row=1, column=0, sticky="ew", pady=(6, 0)
+    )
+    ttk.Button(panel, text="파일 선택", command=choose_source).grid(
+        row=1, column=1, padx=(8, 0), pady=(6, 0)
+    )
+    ttk.Label(panel, textvariable=status, wraplength=440).grid(
+        row=2, column=0, columnspan=2, sticky="w", pady=(12, 0)
+    )
+    ttk.Button(
+        panel, text="이용 안내", command=lambda: messagebox.showinfo(
+            "저작권 및 이용 안내", USAGE_NOTICE, parent=window
+        ),
+    ).grid(row=3, column=0, sticky="w", pady=(14, 0))
+    convert_button = ttk.Button(panel, text="변환 및 저장", command=convert_selected, state="disabled")
+    convert_button.grid(row=3, column=1, sticky="e", pady=(14, 0))
+    window.mainloop()
+    return 0
+
+
 def main():
+    if len(sys.argv) == 1:
+        return launch_gui()
+
     parser = argparse.ArgumentParser(
         description=__doc__,
         epilog=USAGE_NOTICE,
@@ -470,13 +572,12 @@ def main():
         parser.error("output filename must end in .bwctheme")
     print(USAGE_NOTICE, file=sys.stderr)
     try:
-        package, report = convert(args.input)
-        with args.output.open("xb") as output:
-            output.write(package)
-    except (OSError, ValueError, zipfile.BadZipFile, NotImplementedError, RuntimeError) as error:
+        report = save_conversion(args.input, args.output)
+    except CONVERSION_ERRORS as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
