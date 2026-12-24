@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert an iOS KakaoTalk theme to BeWITH Chat format."""
+"""Convert a *.ktheme file to BeWITH Chat format."""
 
 import argparse
 import hashlib
@@ -50,7 +50,7 @@ def split_css(text, delimiter):
 
 
 def parse_css(text):
-    """Read KakaoTalk's flat style blocks and preserve quoted punctuation."""
+    """Read flat *.ktheme style blocks and preserve quoted punctuation."""
     text = TOKEN.sub(lambda match: " " if match[0].startswith("/*") else match[0], text)
     rules = {}
     for block in split_css(text, "}"):
@@ -169,14 +169,14 @@ def convert_bubbles(source, members, rules, assets, used, warnings):
     return bubbles, copied
 
 
-def manifest_value(rules, key, used):
+def manifest_value(rules, key, label, used):
     selector = "ManifestStyle"
     value = rules.get(selector, {}).get(key)
     if value is None:
         return None
     match = re.fullmatch(QUOTED, value)
     if not match:
-        raise ValueError(f"{selector}.{key}: expected a quoted string")
+        raise ValueError(f"Manifest {label}: expected a quoted string")
     used.add((selector, key))
     return match["name"]
 
@@ -401,10 +401,10 @@ def convert(input_path):
             members[key] = entry.filename
         css = members.get("kakaotalktheme.css")
         if css is None:
-            raise ValueError("KakaoTalkTheme.css is missing from the ZIP root")
+            raise ValueError("Required theme CSS is missing from the ZIP root")
         rules = parse_css(source.read(css).decode("utf-8-sig"))
-        name = manifest_value(rules, "-kakaotalk-theme-name", used)
-        source_id = manifest_value(rules, "-kakaotalk-theme-id", used)
+        name = manifest_value(rules, "-kakaotalk-theme-name", "name", used)
+        source_id = manifest_value(rules, "-kakaotalk-theme-id", "ID", used)
         palette = convert_colors(rules, used, warnings)
         bubbles, copied = convert_bubbles(source, members, rules, assets, used, warnings)
         light = palette.copy()
@@ -500,8 +500,8 @@ def launch_gui():
     def choose_source():
         path = filedialog.askopenfilename(
             parent=window,
-            title="카카오톡 테마 선택",
-            filetypes=(("카카오톡 테마", "*.ktheme"),),
+            title="*.ktheme 파일 선택",
+            filetypes=(("*.ktheme 파일", "*.ktheme"),),
         )
         if path:
             source_name.set(path)
@@ -535,7 +535,7 @@ def launch_gui():
         if report["warnings"]:
             messagebox.showwarning("변환 경고", "\n".join(report["warnings"]), parent=window)
 
-    ttk.Label(panel, text="카카오톡 테마 (.ktheme)").grid(row=0, column=0, sticky="w")
+    ttk.Label(panel, text="*.ktheme 파일").grid(row=0, column=0, sticky="w")
     ttk.Entry(panel, textvariable=source_name, state="readonly").grid(
         row=1, column=0, sticky="ew", pady=(6, 0)
     )

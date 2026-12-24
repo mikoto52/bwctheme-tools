@@ -105,7 +105,7 @@ export async function convert(file) {
 
 async function convertArchive(entries, filename) {
   const css = entries.get('kakaotalktheme.css');
-  if (!css) throw new Error('KakaoTalkTheme.css is missing from the ZIP root');
+  if (!css) throw new Error('Required theme CSS is missing from the ZIP root');
   if (css.uncompressedSize > 1024 ** 2) throw new Error('CSS exceeds 1 MiB');
   const rules = parseCss(new TextDecoder('utf-8', { fatal: true }).decode(await readEntry(css)));
   const used = new Map();
@@ -185,18 +185,18 @@ async function convertArchive(entries, filename) {
     return `${target}.png`;
   }
 
-  function manifest(key) {
+  function manifest(key, label) {
     const selector = 'ManifestStyle';
     const value = get(selector, key);
     if (value === undefined) return null;
     const match = value.match(new RegExp(`^${quoted}$`));
-    if (!match) throw new Error(`${selector}.${key}: expected a quoted string`);
+    if (!match) throw new Error(`Manifest ${label}: expected a quoted string`);
     mark(selector, key);
     return match.groups.name;
   }
 
-  const manifestName = manifest('-kakaotalk-theme-name');
-  const sourceId = manifest('-kakaotalk-theme-id');
+  const manifestName = manifest('-kakaotalk-theme-name', 'name');
+  const sourceId = manifest('-kakaotalk-theme-id', 'ID');
   const dark = {};
   for (const [field, selector, key] of [
     ['primary', 'InputBarStyle-Chat', '-ios-send-normal-background-color'],

@@ -1,6 +1,6 @@
 # ktheme2bwctheme
 
-iOS 카카오톡 테마(`.ktheme`)를 BeWITH Chat 테마(`.bwctheme`)로 변환합니다. macOS·Windows용 Python 도구와 [브라우저 변환기](#브라우저-변환기)를 제공합니다.
+`*.ktheme` 파일를 BeWITH Chat 테마(`.bwctheme`)로 변환합니다. macOS·Windows용 Python 도구와 [브라우저 변환기](#브라우저-변환기)를 제공합니다.
 
 ## 실행 환경
 
