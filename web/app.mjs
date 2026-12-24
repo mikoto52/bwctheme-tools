@@ -1,4 +1,5 @@
-import { convert, maxUpload } from './converter.mjs';
+import { maxUpload } from './converter.mjs';
+import { convertLocally } from './conversion-client.mjs';
 
 const form = document.querySelector('#converter');
 const input = document.querySelector('#theme');
@@ -26,33 +27,6 @@ function clearResult() {
 function showError(message) {
   status.classList.add('error');
   status.textContent = `변환 실패 · ${message}`;
-}
-
-async function convertLocally(file) {
-  if (globalThis.origin === 'null' || typeof Worker === 'undefined') return convert(file);
-
-  let worker;
-  try {
-    worker = new Worker('./worker.js');
-  } catch {
-    return convert(file);
-  }
-
-  let message;
-  try {
-    message = await new Promise((resolve, reject) => {
-      worker.onmessage = ({ data }) => resolve(data);
-      worker.onerror = reject;
-      worker.onmessageerror = reject;
-      worker.postMessage(file);
-    });
-  } catch {
-    return convert(file);
-  } finally {
-    worker.terminate();
-  }
-  if (message.error) throw new Error(message.error);
-  return message;
 }
 
 input.addEventListener('change', clearResult);

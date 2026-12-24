@@ -7,6 +7,37 @@
 
 * { box-sizing: border-box; }
 
+body { margin: 0; }
+.site-bar {
+  margin: 0;
+  background: #fff;
+  border-bottom: 1px solid #cdd4eb;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  width: min(84rem, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: .5rem 0;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .4rem .85rem;
+  border-radius: .55rem;
+  color: #344456;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.site-nav a:hover { background: #f0f3f8; }
+.site-nav a[aria-current="page"] { color: #075e60; background: #e4f3f0; }
+.site-nav a:focus-visible { outline: 2px solid #08696a; outline-offset: 2px; }
+
 main {
   width: min(42rem, calc(100% - 2rem));
   margin: clamp(2rem, 10vh, 7rem) auto;

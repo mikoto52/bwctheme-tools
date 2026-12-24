@@ -3,38 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>*.ktheme 변환기</title>
+  <title>BeWITH Chat 테마 만들기</title>
   <link rel="stylesheet" href="./style.css">
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./maker.css">
+  <script src="./maker.js" defer></script>
 </head>
 <body>
-  <main>
+  <header class="site-bar">
+    <nav class="site-nav" aria-label="도구">
+      <a href="./" aria-current="page">제작 도구</a>
+      <a href="./converter.html">변환 도구</a>
+    </nav>
+  </header>
+  <main class="maker">
     <header>
-      <p class="formats">.ktheme <span aria-hidden="true">→</span><span class="sr-only">에서</span> .bwctheme</p>
-      <h1>*.ktheme 변환기</h1>
-      <p>*.ktheme 파일을 BeWITH Chat에서 열 수 있는 테마로 변환하세요.</p>
+      <h1>BeWITH Chat 테마 만들기</h1>
     </header>
-    <form id="converter">
-      <label for="theme">*.ktheme 파일</label>
-      <input id="theme" type="file" aria-describedby="limit" required>
-      <p id="limit" class="hint">.ktheme 파일 한 개 · 최대 32 MiB</p>
-      <button type="button">변환하기</button>
-    </form>
-    <p id="status" role="status"></p>
-    <section id="result" hidden aria-label="변환 결과">
-      <div class="downloads">
-        <a id="download">테마 다운로드</a>
-        <a id="report">변환 보고서 (JSON)</a>
+    <div class="project-actions">
+      <label class="maker-button">가져오기
+        <input id="open-project" class="sr-only" type="file" accept=".ktheme,.bwctheme,.zip,application/zip">
+      </label>
+      <button type="button" class="secondary" id="save-project">작업 ZIP 저장</button>
+      <a class="maker-button" id="download-project" hidden>ZIP 다시 다운로드</a>
+      <a class="maker-button secondary mobile-preview-link" href="#preview-heading">미리보기</a>
+    </div>
+    <p id="maker-status" role="status"></p>
+    <details id="import-report" hidden>
+      <summary id="import-report-summary">변환 보고서</summary>
+      <ul id="import-warnings" hidden></ul>
+      <a class="maker-button secondary" id="import-report-download">변환 보고서 (JSON)</a>
+    </details>
+    <nav class="maker-tabs" aria-label="편집 항목" id="editor-nav"></nav>
+    <div class="maker-grid">
+      <div class="editor">
+        <div id="editor"></div>
+        <section class="maker-card edit-section checks" id="edit-export" aria-labelledby="checks-heading">
+          <h2 id="checks-heading">내보내기</h2>
+          <p id="check-summary" role="status"></p>
+          <ul id="check-list"></ul>
+          <button type="button" id="export-theme">.bwctheme 다운로드</button>
+          <a class="maker-button secondary" id="download-theme" hidden>다시 다운로드</a>
+          <p id="export-status" role="status"></p>
+        </section>
       </div>
-      <details id="warning-panel" hidden>
-        <summary id="warning-count"></summary>
-        <ul id="warnings"></ul>
-      </details>
-    </section>
-    <footer>
-      <p>원본과 변환본은 이 브라우저에서 처리되며 서버로 전송되거나 서버에 저장되지 않습니다.</p>
-      <p>테마의 이용 조건을 확인하고, 권리자가 허용한 범위에서 변환본을 사용하거나 공유하세요.</p>
-    </footer>
+      <section class="maker-card preview" aria-labelledby="preview-heading">
+        <div class="preview-header">
+          <h2 id="preview-heading" tabindex="-1">미리보기</h2>
+          <button class="secondary" type="button" id="preview-expand" aria-pressed="false">크게 보기</button>
+        </div>
+        <div class="preview-controls">
+          <label for="preview-screen">화면</label>
+          <select id="preview-screen">
+            <option value="room">대화방</option>
+            <option value="friends">친구 목록</option>
+            <option value="chats">대화 목록</option>
+            <option value="settings">설정</option>
+            <option value="lock">잠금</option>
+            <option value="pc">PC</option>
+          </select>
+          <label for="preview-mode">색상 모드</label>
+          <select id="preview-mode">
+            <option value="light">밝게</option>
+            <option value="dark">어둡게</option>
+          </select>
+        </div>
+        <label class="preview-option" id="preview-selection"><input type="checkbox" id="preview-selected"> 선택 말풍선 보기</label>
+        <div id="preview-frame" class="preview-frame" aria-label="BeWITH Chat 테마 화면"></div>
+        <div id="preview-keys" class="preview-links" aria-label="선택한 요소의 편집 항목"></div>
+        <p class="hint" id="preview-hint">화면 요소를 눌러 관련 설정으로 이동할 수 있습니다.</p>
+      </section>
+    </div>
+    <footer>프로젝트와 이미지 파일은 이 브라우저에서만 처리됩니다. 사용 권한이 있는 이미지를 올려 주세요.</footer>
   </main>
 </body>
 </html>

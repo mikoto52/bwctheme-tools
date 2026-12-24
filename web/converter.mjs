@@ -1,6 +1,7 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { caseFold } from 'unicode-case-folding';
-import { BlobReader, BlobWriter, Uint8ArrayReader, ZipReader, ZipWriter } from '@zip.js/zip.js';
+import { BlobReader, ZipReader } from '@zip.js/zip.js';
+import { packTheme, readEntry } from './theme-archive.mjs';
 
 export const maxUpload = 32 * 1024 ** 2;
 const maxExpanded = 128 * 1024 ** 2;
@@ -42,34 +43,6 @@ function parseCss(text) {
   return rules;
 }
 
-async function readEntry(entry) {
-  const data = new Uint8Array(entry.uncompressedSize);
-  let size = 0;
-  const writer = new WritableStream({
-    write(chunk) {
-      if (size + chunk.length > data.length) throw new Error(`invalid ZIP entry size: ${entry.filename}`);
-      data.set(chunk, size);
-      size += chunk.length;
-    },
-  });
-  await entry.getData(writer, { checkCrc32: true, useWebWorkers: false });
-  if (size !== data.length) throw new Error(`invalid ZIP entry size: ${entry.filename}`);
-  return data;
-}
-
-async function pack(theme, assets) {
-  const zip = new ZipWriter(new BlobWriter('application/octet-stream'), {
-    unixMode: 0o100644, useWebWorkers: false,
-  });
-  const manifest = new TextEncoder().encode(JSON.stringify(theme, null, 2) + '\n');
-  await zip.add('theme.json', new Uint8ArrayReader(manifest));
-  // PNGs already contain compressed image data.
-  for (const name of [...assets.keys()].sort()) {
-    await zip.add(name, new Uint8ArrayReader(assets.get(name)), { level: 0 });
-  }
-  return zip.close();
-}
-
 const pngHeader = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48, 0x44, 0x52];
 const stem = name => name.slice(0, -4).replace(/@[23]x$/i, '');
 const isPng = name => /^[^/\\]+\.png$/i.test(name);
@@ -80,7 +53,7 @@ const states = [
   ['continued', 'selected', '-selected', '-ios-group-selected-background-image'],
 ];
 
-export async function convert(file) {
+export async function convert(file, { editable = false } = {}) {
   if (!/\.ktheme$/i.test(file.name)) throw new Error('.ktheme 파일을 선택하세요.');
   if (file.size > maxUpload) throw new Error('파일은 32 MiB 이하여야 합니다.');
   const zip = new ZipReader(new BlobReader(file));
@@ -97,7 +70,8 @@ export async function convert(file) {
       total += entry.uncompressedSize;
       if (total > maxExpanded) throw new Error('ZIP expands beyond 128 MiB');
     }
-    return await convertArchive(entries, file.name);
+    const { theme, assets, report } = await convertArchive(entries, file.name);
+    return editable ? { theme, assets, report } : { archive: await packTheme(theme, assets), report };
   } finally {
     await zip.close();
   }
@@ -386,5 +360,5 @@ async function convertArchive(entries, filename) {
     unmapped_css: Object.fromEntries(unmapped),
     warnings,
   };
-  return { archive: await pack(theme, assets), report };
+  return { theme, assets, report };
 }
