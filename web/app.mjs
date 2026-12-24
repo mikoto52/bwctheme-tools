@@ -33,8 +33,12 @@ input.addEventListener('change', clearResult);
 button.addEventListener('click', async () => {
   clearResult();
   const file = input.files[0];
-  if (!file || !/\.ktheme$/i.test(file.name)) {
-    showError('.ktheme 파일을 선택하세요.');
+  if (!file) {
+    showError('가져올 테마를 선택하세요.');
+    return;
+  }
+  if (!/\.ktheme$/i.test(file.name)) {
+    showError('지원하지 않는 테마 파일입니다.');
     return;
   }
   if (file.size > maxUpload) {

@@ -46,8 +46,6 @@ main {
 header { margin-bottom: 2rem; }
 h1 { margin: .4rem 0; font-size: clamp(1.8rem, 6vw, 3rem); letter-spacing: -.045em; }
 p { line-height: 1.6; }
-.formats { color: #4338a2; font: 600 1rem ui-monospace, monospace; }
-.formats span[aria-hidden] { margin: 0 .25rem; }
 
 form, #result {
   padding: clamp(1rem, 4vw, 2rem);

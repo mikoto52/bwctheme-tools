@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>*.ktheme 변환기</title>
+  <title>변환 도구</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./app.js" defer></script>
 </head>
@@ -16,14 +16,12 @@
   </header>
   <main>
     <header>
-      <p class="formats">.ktheme <span aria-hidden="true">→</span><span class="sr-only">에서</span> .bwctheme</p>
-      <h1>*.ktheme 변환기</h1>
-      <p>*.ktheme 파일을 BeWITH Chat에서 열 수 있는 테마로 변환하세요.</p>
+      <h1>변환 도구</h1>
+      <p>다른 앱의 테마 파일을 BeWITH Chat 테마로 변환합니다.</p>
     </header>
     <form id="converter">
-      <label for="theme">*.ktheme 파일</label>
-      <input id="theme" type="file" aria-describedby="limit" required>
-      <p id="limit" class="hint">.ktheme 파일 한 개 · 최대 32 MiB</p>
+      <label for="theme">가져올 테마</label>
+      <input id="theme" type="file" required>
       <button type="button">변환하기</button>
     </form>
     <p id="status" role="status"></p>
