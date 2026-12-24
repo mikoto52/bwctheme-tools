@@ -17,8 +17,15 @@ function clearResult() {
   }
   result.hidden = true;
   panel.open = false;
+  panel.hidden = true;
   warnings.replaceChildren();
+  status.classList.remove('error');
   status.textContent = '';
+}
+
+function showError(message) {
+  status.classList.add('error');
+  status.textContent = `변환 실패 · ${message}`;
 }
 
 async function convertLocally(file) {
@@ -53,11 +60,11 @@ button.addEventListener('click', async () => {
   clearResult();
   const file = input.files[0];
   if (!file || !/\.ktheme$/i.test(file.name)) {
-    status.textContent = '.ktheme 파일을 선택하세요.';
+    showError('.ktheme 파일을 선택하세요.');
     return;
   }
   if (file.size > maxUpload) {
-    status.textContent = '파일은 32 MiB 이하여야 합니다.';
+    showError('파일은 32 MiB 이하여야 합니다.');
     return;
   }
   input.disabled = button.disabled = true;
@@ -74,13 +81,14 @@ button.addEventListener('click', async () => {
       item.textContent = warning;
       warnings.append(item);
     }
-    panel.hidden = !report.warnings.length;
+    panel.hidden = report.warnings.length === 0;
+    panel.open = !panel.hidden;
     document.querySelector('#warning-count').textContent = `변환 경고 ${report.warnings.length}건`;
     result.hidden = false;
     status.textContent = '변환이 완료되었습니다.';
   } catch (error) {
     clearResult();
-    status.textContent = `변환 실패 · ${error.message}`;
+    showError(error.message);
   } finally {
     input.disabled = button.disabled = false;
   }

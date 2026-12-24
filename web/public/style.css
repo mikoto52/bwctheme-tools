@@ -52,7 +52,16 @@ button, .downloads a {
 button:disabled { opacity: .65; cursor: wait; }
 .downloads { display: flex; flex-wrap: wrap; gap: .75rem; }
 .downloads a + a { color: #4435af; background: white; }
-details { margin-top: 1rem; overflow-wrap: anywhere; }
+#status.error, #warning-panel {
+  padding: .75rem 1rem;
+  border: 1px solid;
+  border-radius: .6rem;
+  overflow-wrap: anywhere;
+}
+
+#status.error { color: #8f1d28; background: #fff1f2; border-color: #efbac0; }
+#warning-panel { margin-top: 1rem; color: #573a14; background: #fff7e6; border-color: #e7cb97; }
+#warnings { margin-bottom: 0; padding-inline-start: 1.35rem; }
 summary { cursor: pointer; }
 li + li { margin-top: .4rem; }
 footer { margin-top: 1.5rem; }
