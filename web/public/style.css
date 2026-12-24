@@ -64,7 +64,7 @@ input {
 }
 
 input::file-selector-button { margin-right: .6rem; font: inherit; }
-#converter > button { display: block; margin-top: 1rem; }
+#converter > button { display: block; margin-top: 1.5rem; }
 .hint, footer { color: #515c74; font-size: .9rem; }
 button, .downloads a {
   display: inline-block;
