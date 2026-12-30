@@ -13,6 +13,10 @@ export const palettes = {
     sentText: '보낸 글자', receivedText: '받은 글자', linkColor: '링크',
     timeColor: '시간', unreadColor: '읽지 않음', glassTint: '상단·하단 바 색', banner: '배너',
   },
+  '하단 탭바': {
+    tabBar: '탭바 배경', tabBarText: '일반 탭 아이콘·이름',
+    tabBarSelectedText: '선택 탭 이름', tabBarPill: '선택 탭 아이콘 배경',
+  },
   '잠금 화면': {
     lockBackground: '잠금 배경', lockText: '잠금 글자', lockKey: '숫자 키 배경',
     lockKeyText: '숫자 키 글자', lockDots: 'PIN 점',
@@ -106,13 +110,84 @@ export function assetReferences(theme) {
   return references;
 }
 
-function luminance(color) {
-  if (!isColor(color) || (color.length === 9 && color.slice(1, 3).toUpperCase() !== 'FF')) return undefined;
-  const channels = color.slice(-6).match(/../g).map(component => {
-    const intensity = parseInt(component, 16) / 255;
-    return intensity <= 0.04045 ? intensity / 12.92 : ((intensity + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+const defaultColors = {
+  light: {
+    primary: '#76679A', primaryText: '#76679A', onPrimary: '#FFFFFF',
+    accent: '#76679A', background: '#F6F4F9', surface: '#FFFFFF',
+    bubble: '#FFFFFF', field: '#ECE8F4', ink: '#2C2740',
+    muted: '#8A84A0', disabled: '#D9D3E8', danger: '#E5484D',
+    shadow: '#3376679A', shadowStrong: '#5976679A',
+  },
+  dark: {
+    primary: '#8676B3', primaryText: '#B9ABDF', onPrimary: '#FFFFFF',
+    accent: '#A493D6', background: '#1B1826', surface: '#2A2539',
+    bubble: '#3D3655', field: '#221E30', ink: '#ECE9F5',
+    muted: '#9C96B3', disabled: '#3A3450', danger: '#E5484D',
+    shadow: '#66000000', shadowStrong: '#80000000',
+  },
+};
+
+const colorFallbacks = {
+  chatBackground: 'background', listBackground: 'background', glassTint: 'accent',
+  linkColor: 'accent', lockDots: 'primary', banner: 'primary', unreadColor: 'primary',
+  sentText: 'onPrimary', receivedText: 'ink', timeColor: 'muted', lockBackground: 'background',
+  lockText: 'ink', lockKey: 'surface', lockKeyText: 'ink',
+  tabBar: 'surface', tabBarText: 'muted', tabBarSelectedText: 'primaryText', tabBarPill: 'primary',
+};
+
+export function resolvePalette(theme, mode) {
+  const custom = theme[mode] ?? {};
+  const result = {};
+  for (const [key, fallback] of Object.entries(defaultColors[mode])) {
+    result[key] = isColor(custom[key]) ? custom[key] : fallback;
+  }
+  for (const [key, fallback] of Object.entries(colorFallbacks)) {
+    result[key] = isColor(custom[key]) ? custom[key] : result[fallback];
+  }
+  return result;
+}
+
+function rgba(color) {
+  const hex = color.slice(1);
+  const [red, green, blue] = hex.slice(-6).match(/../g).map(channel => parseInt(channel, 16) / 255);
+  return [red, green, blue, hex.length === 8 ? parseInt(hex.slice(0, 2), 16) / 255 : 1];
+}
+
+function luminance([red, green, blue]) {
+  const linear = intensity => intensity <= 0.04045 ? intensity / 12.92 : ((intensity + 0.055) / 1.055) ** 2.4;
+  return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+}
+
+function contrast(a, b) {
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+function composite(color, background) {
+  const alpha = color[3];
+  return background.map((value, index) => color[index] * alpha + value * (1 - alpha));
+}
+
+function tabBarWarnings(theme, mode) {
+  if (!Object.keys(colorFallbacks).some(key => key.startsWith('tabBar') && isColor(theme[mode]?.[key]))) return [];
+  const colors = Object.fromEntries(Object.entries(resolvePalette(theme, mode)).map(([key, value]) => [key, rgba(value)]));
+  const differs = (a, b) => colors[a].some((value, index) => value !== colors[b][index]);
+  const background = composite(colors.background, rgba(defaultColors[mode].background).slice(0, 3));
+  const bar = composite(colors.tabBar, background);
+  const pill = composite(colors.tabBarPill, bar);
+  const barChanged = differs('tabBar', 'surface');
+  const pairs = [
+    ['tabBarText', 'muted', 'tabBarText', bar, 3],
+    ['tabBarSelectedText', 'primaryText', 'tabBarSelectedText', bar, 4.5],
+    ['tabBarPill', 'primary', 'onPrimary', pill, 3],
+  ];
+  const warnings = [];
+  for (const [key, fallback, foreground, backdrop, minimum] of pairs) {
+    if (!barChanged && !differs(key, fallback)) continue;
+    const color = colors[foreground];
+    const ratio = color[3] === 1 ? contrast(luminance(color), luminance(backdrop)) : 0;
+    if (ratio < minimum) warnings.push(`${mode}.${key} · 대비가 낮습니다 (${ratio.toFixed(2)}:1, 권장 ${minimum}:1).`);
+  }
+  return warnings;
 }
 
 function contrastWarnings(mode, palette) {
@@ -128,10 +203,11 @@ function contrastWarnings(mode, palette) {
   ];
   const warnings = [];
   for (const [text, background, minimum] of pairs) {
-    const a = luminance(palette[text]);
-    const b = luminance(palette[background]);
-    if (a === undefined || b === undefined) continue;
-    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (!isColor(palette[text]) || !isColor(palette[background])) continue;
+    const a = rgba(palette[text]);
+    const b = rgba(palette[background]);
+    if (a[3] !== 1 || b[3] !== 1) continue;
+    const ratio = contrast(luminance(a), luminance(b));
     if (ratio < minimum) warnings.push(`${mode} · ${text}와 ${background}의 대비가 낮습니다 (${ratio.toFixed(2)}:1, 권장 ${minimum}:1).`);
   }
   return warnings;
@@ -154,7 +230,7 @@ export function validateTheme(theme, assets) {
   }
   for (const mode of ['light', 'dark']) {
     if (theme.colorSet === undefined || theme.colorSet === 'both' || theme.colorSet === mode) {
-      warnings.push(...contrastWarnings(mode, theme[mode] ?? {}));
+      warnings.push(...contrastWarnings(mode, theme[mode] ?? {}), ...tabBarWarnings(theme, mode));
     }
     for (const key of Object.values(palettes).flatMap(Object.keys)) {
       const value = theme[mode]?.[key];

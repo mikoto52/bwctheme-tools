@@ -1,3 +1,5 @@
+import { isColor, resolvePalette } from './maker-project.mjs';
+
 // Render the supplied screen mockup inside a shadow root so its styles stay local.
 export function createPreview(host, onPick) {
 const shadow = host.attachShadow({ mode: "open" });
@@ -7,29 +9,12 @@ stylesheet.href = "./theme-preview.css";
 const stage = document.createElement("div");
 stage.id = "stage";
 shadow.append(stylesheet, stage);
-const LAVENDER={"format": "v1", "id": "lavender-clay", "name": "Lavender Clay", "glass": true, "light": {"primary": "#76679A", "primaryText": "#76679A", "onPrimary": "#FFFFFF", "accent": "#76679A", "background": "#F6F4F9", "surface": "#FFFFFF", "bubble": "#FFFFFF", "field": "#ECE8F4", "ink": "#2C2740", "muted": "#8A84A0", "disabled": "#D9D3E8", "danger": "#E5484D", "shadow": "#3376679A", "shadowStrong": "#5976679A", "linkColor": "#2C2740"}, "dark": {"primary": "#8676B3", "primaryText": "#B9ABDF", "onPrimary": "#FFFFFF", "accent": "#A493D6", "background": "#1B1826", "surface": "#2A2539", "bubble": "#3D3655", "field": "#221E30", "ink": "#ECE9F5", "muted": "#9C96B3", "disabled": "#3A3450", "danger": "#E5484D", "shadow": "#66000000", "shadowStrong": "#80000000", "linkColor": "#ECE9F5"}, "bubbles": {"sent": {"first": {"normal": {"radius": 18, "fill": "#76679A"}}, "continued": {"normal": {"radius": 18, "fill": "#76679A"}}}, "received": {"first": {"normal": {"radius": 18}}, "continued": {"normal": {"radius": 18}}}}};
-const BASE14="primary primaryText onPrimary accent background surface bubble field ink muted disabled danger shadow shadowStrong".split(" ");
-/* 적지 않은 색이 따르는 색 (docs/theme-format.md) */
-const FOLLOW={chatBackground:"background",listBackground:"background",glassTint:"accent",linkColor:"accent",lockDots:"primary",banner:"primary",unreadColor:"primary",
- sentText:"onPrimary",receivedText:"ink",timeColor:"muted",lockBackground:"background",lockText:"ink",lockKey:"surface",lockKeyText:"ink"};
 const TINTS=["#E5484D","#12A594","#F76B15","#8E4EC6","#E93D82","#2E7BFF"];
-const st = { theme: LAVENDER, screen: "room", mode: "light", selected: false };
-const COLOR = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const isColor = value => typeof value === "string" && COLOR.test(value);
+const st = { theme: { format: "v1" }, screen: "room", mode: "light", selected: false };
 const isObj = value => value && typeof value === "object" && !Array.isArray(value);
 const css = color => color.length === 9 ? "#" + color.slice(3) + color.slice(1, 3) : color;
 const images = new Map();
 const objectUrls = new Map();
-
-function palette(theme, mode) {
-  const custom = theme[mode] ?? {};
-  const result = {};
-  for (const key of BASE14) result[key] = isColor(custom[key]) ? custom[key] : LAVENDER[mode][key];
-  for (const [key, fallback] of Object.entries(FOLLOW)) {
-    result[key] = isColor(custom[key]) ? custom[key] : result[fallback];
-  }
-  return result;
-}
 
 function setImages(assets) {
   for (const url of objectUrls.values()) URL.revokeObjectURL(url);
@@ -124,9 +109,9 @@ function tabIcon(t,on){
 }
 function tabs(sel){
   const glass=st.theme.glass!==false,text=st.theme.tabText!==false;
-  return`<div class="tabs ${glass?"glass gl":"clay"}${text?"":" big"}" ${glass?"":'data-k="surface shadowStrong"'}>${Object.keys(NAMES).map(t=>{
+  return`<div class="tabs ${glass?"glass gl":"clay"}${text?"":" big"}" ${glass?"":'data-k="tabBar shadowStrong"'}>${Object.keys(NAMES).map(t=>{
     const on=t===sel,ic=tabIcon(t,on),bd=t==="chats"?`<span class="badge" data-k="primary onPrimary">7</span>`:"";
-    const k=`tabs.${t}.${on?"selected":"normal"} ${on?"primaryText"+(glass?"":" primary onPrimary"):glass?"":"muted"}`;
+    const k=`tabs.${t}.${on?"selected":"normal"} ${on?(glass?"primaryText":`${text?"tabBarSelectedText ":""}tabBarPill onPrimary`):glass?"":"tabBarText"}`;
     return`<div class="t${on?" on":""}" data-k="${k}">${glass?`<span class="ic" style="overflow:visible">${ic}${bd}</span>`:`<span class="pl">${ic}${bd}</span>`}${text?`<span>${NAMES[t]}</span>`:""}</div>`}).join("")}</div>`;
 }
 const stat='<div class="stat"><span>9:41</span><i></i></div>';
@@ -178,7 +163,7 @@ function resize() {
 
 function render() {
   const dark = st.mode === "dark";
-  const colors = palette(st.theme, st.mode);
+  const colors = resolvePalette(st.theme, st.mode);
   const screen = document.createElement("div");
   screen.classList.add("set", dark ? "dk" : "lt");
   for (const [key, color] of Object.entries(colors)) screen.style.setProperty("--" + key, css(color));

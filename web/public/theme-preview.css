@@ -34,12 +34,12 @@
 .tabs.glass .t{flex:1;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--label);font-size:10px;font-weight:600;position:relative}
 .tabs.glass .on{background:var(--pill);color:var(--primaryText)}
 .tabs.glass .ic{width:25px;height:25px;font-size:25px}.tabs.glass.big .ic{width:32px;height:32px;font-size:28px}
-.tabs.clay{left:14px;right:14px;bottom:34px;height:60px;border-radius:24px;background:var(--surface);box-shadow:0 6px 14px var(--shadowStrong)}
-.tabs.clay .t{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:500;color:var(--muted)}
-.tabs.clay .on{color:var(--primaryText);font-weight:800}
+.tabs.clay{left:50%;transform:translateX(-50%);width:70%;bottom:34px;height:60px;border-radius:20px;background:var(--tabBar);box-shadow:0 6px 14px var(--shadowStrong)}
+.tabs.clay .t{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:500;color:var(--tabBarText)}
+.tabs.clay .on{color:var(--tabBarSelectedText);font-weight:800}
 .tabs.clay .pl{width:56px;height:27px;border-radius:14px;display:grid;place-items:center;position:relative}
 .tabs.clay.big .pl{width:60px;height:44px}
-.tabs.clay .on .pl{background:var(--primary);color:var(--onPrimary);box-shadow:0 2px 6px var(--shadowStrong)}
+.tabs.clay .on .pl{background:var(--tabBarPill);color:var(--onPrimary);box-shadow:0 2px 6px var(--shadowStrong)}
 .tabs.clay .ic{width:22px;height:22px;font-size:20px}.tabs.clay.big .ic{width:30px;height:30px;font-size:26px}
 .ic{display:grid;place-items:center;position:relative;background:center/contain no-repeat}
 .tabs .badge{position:absolute;left:calc(100% - 10px);top:-6px;z-index:1}

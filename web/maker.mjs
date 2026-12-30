@@ -430,8 +430,13 @@ function renderColors() {
     field('편집할 색상 모드', choose),
     quick,
     node('p', '기본 색 채우기는 배경·본문·강조 색을 한 번에 설정합니다. 빈 칸은 앱 기본값을 사용합니다.', 'hint'),
-    ...Object.entries(palettes).map(([label, fields], index) => detailsGroup(label,
-      Object.entries(fields).map(([key, caption]) => colorField(caption, [colorMode, key])), index === 0)),
+    ...Object.entries(palettes).map(([label, fields], index) => {
+      const controls = Object.entries(fields).map(([key, caption]) => colorField(caption, [colorMode, key]));
+      if (Object.hasOwn(fields, 'tabBar')) {
+        controls.unshift(node('p', '기본 정보에서 반투명 상단·하단 바를 끄면 휴대폰 탭바에 적용됩니다.', 'hint'));
+      }
+      return detailsGroup(label, controls, index === 0);
+    }),
   ];
 }
 
