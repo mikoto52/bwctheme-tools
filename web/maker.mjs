@@ -27,8 +27,10 @@ const previewHint = document.querySelector('#preview-hint');
 const expandButton = document.querySelector('#preview-expand');
 const paintPreview = createPreview(previewFrame, showPreviewLinks);
 const previewScreens = ['room', 'friends', 'chats', 'settings', 'lock', 'pc'];
-const screenSelect = document.querySelector('#preview-screen');
-const modeSelect = document.querySelector('#preview-mode');
+const previewChoices = {
+  screen: document.querySelector('#preview-screen'),
+  mode: document.querySelector('#preview-mode'),
+};
 const selectedToggle = document.querySelector('#preview-selected');
 const previewSelection = document.querySelector('#preview-selection');
 
@@ -744,8 +746,9 @@ function resolveImage(name) {
 
 function setPreview(changes) {
   preview = { ...preview, ...changes };
-  screenSelect.value = preview.screen;
-  modeSelect.value = preview.mode;
+  for (const [key, group] of Object.entries(previewChoices)) {
+    for (const input of group.querySelectorAll('input')) input.checked = input.value === preview[key];
+  }
   selectedToggle.checked = preview.selected;
   previewSelection.hidden = !['room', 'pc'].includes(preview.screen);
   previewFrame.dataset.screen = preview.screen;
@@ -902,8 +905,9 @@ expandButton.addEventListener('click', () => {
   expandButton.textContent = expanded ? '기본 보기' : '크게 보기';
 });
 
-screenSelect.addEventListener('change', () => setPreview({ screen: screenSelect.value }));
-modeSelect.addEventListener('change', () => setPreview({ mode: modeSelect.value }));
+for (const [key, group] of Object.entries(previewChoices)) {
+  group.addEventListener('change', event => setPreview({ [key]: event.target.value }));
+}
 selectedToggle.addEventListener('change', () => setPreview({ selected: selectedToggle.checked }));
 
 for (const [key, [label]] of [...Object.entries(panels), ['export', ['내보내기']]]) {

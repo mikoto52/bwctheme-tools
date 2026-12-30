@@ -52,20 +52,24 @@
           <button class="secondary" type="button" id="preview-expand" aria-pressed="false">크게 보기</button>
         </div>
         <div class="preview-controls">
-          <label for="preview-screen">화면</label>
-          <select id="preview-screen">
-            <option value="room">대화방</option>
-            <option value="friends">친구 목록</option>
-            <option value="chats">대화 목록</option>
-            <option value="settings">설정</option>
-            <option value="lock">잠금</option>
-            <option value="pc">PC</option>
-          </select>
-          <label for="preview-mode">색상 모드</label>
-          <select id="preview-mode">
-            <option value="light">밝게</option>
-            <option value="dark">어둡게</option>
-          </select>
+          <fieldset class="preview-choice" id="preview-screen">
+            <legend>화면</legend>
+            <div class="preview-tabs">
+              <label><input class="sr-only" type="radio" name="preview-screen" value="room" checked><span>대화방</span></label>
+              <label><input class="sr-only" type="radio" name="preview-screen" value="friends"><span>친구 목록</span></label>
+              <label><input class="sr-only" type="radio" name="preview-screen" value="chats"><span>대화 목록</span></label>
+              <label><input class="sr-only" type="radio" name="preview-screen" value="settings"><span>설정</span></label>
+              <label><input class="sr-only" type="radio" name="preview-screen" value="lock"><span>잠금</span></label>
+              <label><input class="sr-only" type="radio" name="preview-screen" value="pc"><span>PC</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="preview-choice" id="preview-mode">
+            <legend>색상 모드</legend>
+            <div class="preview-tabs">
+              <label><input class="sr-only" type="radio" name="preview-mode" value="light" checked><span>밝게</span></label>
+              <label><input class="sr-only" type="radio" name="preview-mode" value="dark"><span>어둡게</span></label>
+            </div>
+          </fieldset>
         </div>
         <label class="preview-option" id="preview-selection"><input type="checkbox" id="preview-selected"> 선택 말풍선 보기</label>
         <div id="preview-frame" class="preview-frame" aria-label="BeWITH Chat 테마 화면"></div>
