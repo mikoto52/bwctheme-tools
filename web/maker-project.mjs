@@ -23,7 +23,7 @@ export const palettes = {
   },
 };
 
-export const tabs = { friends: '친구', chats: '대화', settings: '설정' };
+export const tabs = { friends: '친구', chats: '대화', more: '더보기' };
 export const positions = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
 export const states = { normal: '일반', selected: '선택' };
 export const directions = { sent: '보낸 메시지', received: '받은 메시지' };
@@ -348,6 +348,10 @@ export async function openProject(file) {
       }
     }
     const theme = await readJson('theme.json');
+    if (isRecord(theme?.tabs) && Object.hasOwn(theme.tabs, 'settings')) {
+      if (theme.tabs.more === undefined) theme.tabs.more = theme.tabs.settings;
+      delete theme.tabs.settings;
+    }
     validateStructure(theme);
     const project = await readJson('project.json');
     if (entries.has('project.json') && project?.format !== projectFormat) throw new Error('지원하지 않는 작업 프로젝트 버전입니다.');

@@ -26,7 +26,7 @@ const previewKeys = document.querySelector('#preview-keys');
 const previewHint = document.querySelector('#preview-hint');
 const expandButton = document.querySelector('#preview-expand');
 const paintPreview = createPreview(previewFrame, showPreviewLinks);
-const previewScreens = ['room', 'friends', 'chats', 'settings', 'lock', 'pc'];
+const previewScreens = ['room', 'friends', 'chats', 'more', 'lock', 'pc'];
 const previewChoices = {
   screen: document.querySelector('#preview-screen'),
   mode: document.querySelector('#preview-mode'),
@@ -852,7 +852,8 @@ function loadEditor(opened) {
   setAssets(opened.assets);
   change();
   const restored = opened.preview;
-  const screen = restored?.screen === 'chat' ? 'room' : restored?.screen === 'list' ? 'friends' : restored?.screen;
+  const legacyScreens = new Map([['chat', 'room'], ['list', 'friends'], ['settings', 'more']]);
+  const screen = legacyScreens.get(restored?.screen) ?? restored?.screen;
   setPreview({
     screen: previewScreens.includes(screen) ? screen : 'room',
     mode: restored?.mode === 'dark' ? 'dark' : 'light',

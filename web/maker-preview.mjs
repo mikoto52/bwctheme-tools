@@ -1,4 +1,4 @@
-import { isColor, resolvePalette } from './maker-project.mjs';
+import { isColor, resolvePalette, tabs as NAMES } from './maker-project.mjs';
 
 // Render the supplied screen mockup inside a shadow root so its styles stay local.
 export function createPreview(host, onPick) {
@@ -38,13 +38,11 @@ function pic(name) {
 
 /* ---- 아이콘 ---- */
 const S=(p,f)=>`<svg viewBox="0 0 24 24" ${f?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"'}>${p}</svg>`;
-const GEAR='<path fill-rule="evenodd" d="M10.3 2h3.4l.5 2.7 1.7.7 2.3-1.6 2.4 2.4L19 8.500l.7 1.700 2.700.500v3.400l-2.700.500-.700 1.700 1.600 2.300-2.400 2.400-2.300-1.600-1.700.700-.500 2.700h-3.400l-.500-2.700-1.700-.700-2.300 1.600-2.400-2.400L4 16.300l-.700-1.700L.600 14.100v-3.400l2.700-.500L4 8.500 2.400 6.200l2.400-2.400 2.300 1.600 1.700-.7zM12 8.500a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400z" transform="translate(1.100 .8) scale(.91)"/>';
 const I={
  friends:S('<circle cx="8.500" cy="8" r="3.500"/><path d="M1.500 19c.3-3.500 3-5.500 7-5.500s6.700 2 7 5.500z"/><path d="M15 4.800a3.300 3.300 0 1 1 .5 6.400M17.500 13.500c3 .3 4.800 2.200 5 5.500h-4"/>'),
  friendsF:S('<circle cx="8.500" cy="8" r="4"/><path d="M1 19.500c.3-3.900 3-6 7.500-6s7.200 2.100 7.500 6z"/><path d="M14.200 4.700a3.700 3.700 0 1 1 .3 6.800c1-2.100 1-4.700-.3-6.800zM16.500 13.200c4 0 6.200 2 6.500 6.300h-5.200c-.2-2.700-.8-4.600-2.300-6.200z"/>',1),
  chats:S('<path d="M5.500 4h13A3.500 3.500 0 0 1 22 7.500v6a3.500 3.500 0 0 1-3.500 3.500H11l-4.500 4v-4h-1A3.500 3.500 0 0 1 2 13.500v-6A3.500 3.500 0 0 1 5.500 4z"/>'),
  chatsF:S('<path d="M5.500 3.500h13a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-7.300L6 22v-4.500h-.5a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4z"/>',1),
- settings:S(GEAR),settingsF:S(GEAR,1),
  person:S('<circle cx="12" cy="7.500" r="4.700"/><path d="M2.800 21c.4-5 3.800-7.500 9.200-7.500s8.800 2.500 9.200 7.500z"/>',1),
  addp:S('<circle cx="10" cy="7.500" r="4"/><path d="M2.500 20c.3-4 3-6.300 7.500-6.300 1 0 2 .1 2.800.4M18 14v7M14.500 17.500h7"/>'),
  pen:S('<path d="M20 12v6a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 18V7a2.500 2.500 0 0 1 2.500-2.500H13M10 14l1-3.500L19.500 2 22 4.500 13.500 13z"/>'),
@@ -102,10 +100,9 @@ const talk=pc=>[
  {first:1,html:"간식은 제가 챙길게요",fail:1},
  {user:"minseo",first:1,typing:1}].map(m=>msg(m,pc)).join("");
 const bg=key=>{const p=pic(st.theme[key]);return p?`<div class="bgimg" style="background-image:url(${p.url})"></div>`:""};
-const NAMES={friends:"친구",chats:"대화",settings:"설정"};
 function tabIcon(t,on){
   const x=isObj(st.theme.tabs)&&isObj(st.theme.tabs[t])?st.theme.tabs[t]:{},p=pic(on?x.selected??x.normal:x.normal??x.selected);
-  return p?`<span class="ic" style="background-image:url(${p.url})"></span>`:`<span class="ic">${I[t+(on?"F":"")]}</span>`;
+  return p?`<span class="ic" style="background-image:url(${p.url})"></span>`:`<span class="ic">${I[t+(on&&t!=="more"?"F":"")]}</span>`;
 }
 function tabs(sel){
   const glass=st.theme.glass!==false,text=st.theme.tabText!==false;
@@ -131,12 +128,12 @@ room:()=>`<div class="scr phone room" data-k="chatBackground chatBackgroundImage
  <div class="note gl" data-k="primaryText">${I.horn}<span data-k="ink">토요일 오전 10시, 공원 입구</span>${I.pin}</div>
  <div class="msgs"><div class="day" data-k="field ink muted">${I.cal}2026년 12월 24일 목요일</div>${talk()}</div>
  <div class="comp" ${st.theme.glass===false?'data-k="surface shadowStrong"':""}><span class="plus gl" data-k="primaryText">${I.plus}</span><span class="fld gl" data-k="${st.theme.glass===false?"field ":""}muted">메시지${I.smile}</span><span class="go" data-k="primary onPrimary shadowStrong">${I.mic}</span></div></div>`,
-settings:()=>{const row=(ic,t,s,v="",d)=>`<div class="st${d?" dg":""}" ${d?'data-k="danger"':""}><span class="bx" data-k="${d?"danger":"field primaryText"}">${ic}</span><div><div class="tt" ${d?"":'data-k="ink"'}>${t}</div>${s?`<div class="ss" data-k="muted">${s}</div>`:""}</div>${v==="sw"?'<span class="sw" data-k="accent"></span>':`<span class="v" data-k="muted">${v}${d?"":I.next}</span>`}</div>`,sec=t=>`<div class="sec" style="padding-left:32px" data-k="muted">${t}</div>`;
- return`<div class="scr phone" data-k="background">${stat}${nav("설정")}
+more:()=>{const row=(ic,t,s,v="",d)=>`<div class="st${d?" dg":""}" ${d?'data-k="danger"':""}><span class="bx" data-k="${d?"danger":"field primaryText"}">${ic}</span><div><div class="tt" ${d?"":'data-k="ink"'}>${t}</div>${s?`<div class="ss" data-k="muted">${s}</div>`:""}</div>${v==="sw"?'<span class="sw" data-k="accent"></span>':`<span class="v" data-k="muted">${v}${d?"":I.next}</span>`}</div>`,sec=t=>`<div class="sec" style="padding-left:32px" data-k="muted">${t}</div>`;
+ return`<div class="scr phone" data-k="background">${stat}${nav("더보기")}
  <div class="grp" data-k="surface"><div class="st" style="padding:14px 16px">${avatar(null,56)}<div><div class="nm" style="font-size:19px;font-weight:800" data-k="ink">나</div><div class="sub" data-k="muted">my_account</div></div><span class="v">${I.next}</span></div></div>
  ${sec("개인정보")}<div class="grp" data-k="surface">${row(I.id,"계정 정보","비밀번호 · 휴대폰 번호 · 이메일")}${row(I.lock,"개인정보 보호","메시지 수신 · 전화 · 단톡방 초대")}</div>
  ${sec("앱")}<div class="grp" data-k="surface">${row(I.bell,"알림","알림음 · 내용 표시 · 방해 금지")}${row(I.brush,"모양","대화방 · 테마")}${row(I.type,"입력 중 표시","","sw")}${row(I.box,"백업 및 복원","내보내기 · 가져오기")}</div>
- ${sec("계정")}<div class="grp" data-k="surface">${row(I.out,"로그아웃","","",1)}</div>${tabs("settings")}</div>`},
+ ${sec("계정")}<div class="grp" data-k="surface">${row(I.out,"로그아웃","","",1)}</div>${tabs("more")}</div>`},
 lock:()=>{const bl=isObj(st.theme.lockBullets)?st.theme.lockBullets:{},hi=pic(st.theme.lockKeyHighlightedImage);
  const dots=["first","second","third","fourth","fifth","sixth"].map((n,i)=>{const f=i<3,x=isObj(bl[n])?bl[n]:{},p=pic(f?x.selected:x.normal),k=`lockBullets.${n}.${f?"selected":"normal"}`;
   if(!p)return`<i class="${f?"f":""}" data-k="${k} ${f?"lockDots":"field"}"></i>`;
@@ -146,7 +143,7 @@ lock:()=>{const bl=isObj(st.theme.lockBullets)?st.theme.lockBullets:{},hi=pic(st
  <div class="keys">${[1,2,3,4,5,6,7,8,9].map(key).join("")}<div class="key no" data-k="lockKeyText">${I.face}</div>${key(0)}<div class="key no" data-k="lockKeyText">지우기</div></div><div class="fg" data-k="lockText">PIN을 잊었어요</div></div>`},
 pc:()=>{const rb=(t,on,b)=>`<div class="rb${on?" on":""}" data-k="tabs.${t}.${on?"selected":"normal"}${on?" primary":""}">${tabIcon(t,on)}${b?`<span class="badge" data-k="danger">${b}</span>`:""}</div>`;
  return`<div class="scr pc" data-k="background"><div class="tl"><i></i><i></i><i></i></div>
- <div class="rail" data-k="background disabled"><div class="rb ham" data-k="muted">${I.menu}</div>${rb("friends")}${rb("chats",1,7)}<div style="flex:1"></div><div class="rb">${I.bell}</div>${rb("settings")}</div>
+ <div class="rail" data-k="background disabled"><div class="rb ham" data-k="muted">${I.menu}</div>${rb("friends")}${rb("chats",1,7)}<div style="flex:1"></div><div class="rb">${I.bell}</div>${rb("more")}</div>
  <div class="list" data-k="listBackground listBackgroundImage" style="background:var(--listBackground)">${bg("listBackgroundImage")}<div class="lh" data-k="ink">대화${I.pen}</div><div class="q" data-k="field muted">${I.find}대화 찾기</div>
  <div class="ch"><span class="on" data-k="primary onPrimary">전체</span><span data-k="surface disabled ink">개인</span><span data-k="surface disabled ink">단체</span><span data-k="surface disabled ink">안 읽음</span></div>
  ${[["haneul","하늘","내일 회의 자료 올려 뒀어요","오후 6:20",3],["g","산책 모임","구름: 네","오후 6:05"],["bada","바다","ㅋㅋ 알겠어","어제"],["gureum","구름","다음 주에 봐요","월요일",4],["","나와의 채팅","장보기: 우유, 달걀","12월 20일"]].map(([u,n,s,t,c])=>`<div class="rw${u==="g"?" on":""}" ${u==="g"?'data-k="primary primaryText"':""}>${u==="g"?group(44):avatar(u||null,44)}<div class="m"><div class="nm" data-k="ink">${n}</div><div class="sub" data-k="muted">${s}</div></div><div class="e" data-k="muted">${t}<br>${c?`<span class="badge" data-k="danger">${c}</span>`:"&nbsp;"}</div></div>`).join("")}</div>

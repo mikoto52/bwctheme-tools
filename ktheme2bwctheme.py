@@ -22,7 +22,7 @@ BACKGROUNDS = (
     ("BackgroundStyle-ChatRoom", "chatBackgroundImage", "chatBackground", "chat-background"),
     ("MainViewStyle-Primary", "listBackgroundImage", "listBackground", "list-background"),
 )
-TABS = (("friends", "friends"), ("chats", "chats"), ("more", "settings"))
+TABS = ("friends", "chats", "more")
 USAGE_NOTICE = (
     "저작권 및 이용 안내\n"
     "이 도구는 적법하게 받은 테마를 개인적으로 사용하기 위한 변환 도구입니다.\n"
@@ -300,22 +300,22 @@ def convert_appearance(source, members, rules, assets, copied, used, warnings, l
     selector = "TabBarStyle-Main"
     style = rules.get(selector, {})
     tabs = {}
-    for source_tab, target in TABS:
+    for tab in TABS:
         icons = {}
         for state in ("normal", "selected"):
-            key = f"-ios-{source_tab}-{state}-icon-image"
+            key = f"-ios-{tab}-{state}-icon-image"
             value = style.get(key)
             if value is None:
                 continue
             image = copy_optional_image(
                 source, members, assets, copied, warnings,
-                f"{selector}.{key}", value, f"tab-{target}-{state}",
+                f"{selector}.{key}", value, f"tab-{tab}-{state}",
             )
             if image is not None:
                 icons[state] = image
                 used.add((selector, key))
         if icons:
-            tabs[target] = icons
+            tabs[tab] = icons
     if tabs:
         fields["tabs"] = tabs
     return fields

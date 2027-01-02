@@ -297,13 +297,13 @@ async function convertArchive(entries, filename) {
     }
   }
 
-  for (const [tab, target] of [['friends', 'friends'], ['chats', 'chats'], ['more', 'settings']]) {
+  for (const tab of ['friends', 'chats', 'more']) {
     for (const state of ['normal', 'selected']) {
-      const image = await optionalImage('TabBarStyle-Main', `-ios-${tab}-${state}-icon-image`, `tab-${target}-${state}`);
+      const image = await optionalImage('TabBarStyle-Main', `-ios-${tab}-${state}-icon-image`, `tab-${tab}-${state}`);
       if (image) {
         fields.tabs ??= {};
-        fields.tabs[target] ??= {};
-        fields.tabs[target][state] = image;
+        fields.tabs[tab] ??= {};
+        fields.tabs[tab][state] = image;
       }
     }
   }
